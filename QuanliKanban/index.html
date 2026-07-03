@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng dụng Quản lý Công việc Kanban Nhóm - Đại Nam University</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>HỆ THỐNG QUẢN LÝ TIẾN ĐỘ CÔNG VIỆC NHÓM KANBAN</h1>
+    <p>Bài Tập Lớn - Học phần: Thiết kế, Lập trình Front-End | DNU</p>
+</header>
+
+<div class="controls-container">
+    <!-- Hàng trên: Tìm kiếm bên trái - Thống kê to rõ ở giữa/phải -->
+    <div class="top-control-row">
+        <!-- Thanh tìm kiếm gọn gàng bên trái -->
+        <div class="filter-bar">
+            <input type="text" id="search-input" placeholder="🔎 Tìm việc hoặc người làm..." oninput="filterTasks()">
+        </div>
+
+        <!-- Thống kê tổng hợp kích thước lớn -->
+        <div class="dashboard-summary">
+            <div class="stat-box total">
+                📋 Tổng số công việc: <span class="stat-counter" id="stat-total-tasks">0</span>
+            </div>
+            <div class="stat-box completed">
+                ✅ Đã hoàn thành: <span class="stat-counter" id="stat-completed-tasks">0</span>
+            </div>
+        </div>
+
+        <!-- Nút kích hoạt mở khung nhập liệu ở vị trí cũ -->
+        <button id="btn-trigger-modal">Add Task</button>
+    </div>
+</div>
+
+<!-- KHUNG NHẬP LIỆU BẬT LÊN GIỮA MÀN HÌNH (MODAL POPUP) -->
+<div class="modal-overlay" id="task-modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Thêm Công Việc Mới</h3>
+            <button id="btn-close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="task-input">📝 Tên công việc:</label>
+                <input type="text" id="task-input" placeholder="Nhập nội dung công việc..." required>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="task-assignee">👤 Người chịu trách nhiệm:</label>
+                    <select id="task-assignee">
+                        <option value="Chưa phân công">Chưa phân công</option>
+                        <option value="Văn Hiếu">Văn Hiếu</option>
+                        <option value="Tuấn Anh">Tuấn Anh</option>
+                        <option value="Bùi Bảo">Bùi Bảo</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-deadline">📅 Hạn chót (Thời gian):</label>
+                    <input type="date" id="task-deadline">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>⚡ Mức độ ưu tiên:</label>
+                <div class="priority-radio-group">
+                    <label class="priority-label label-low">
+                        <input type="radio" name="task-priority" value="low"> Thấp
+                    </label>
+                    <label class="priority-label label-medium">
+                        <input type="radio" name="task-priority" value="medium" checked> Vừa
+                    </label>
+                    <label class="priority-label label-high">
+                        <input type="radio" name="task-priority" value="high"> Cao
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="btn-submit-task">Xác nhận Thêm</button>
+        </div>
+    </div>
+</div>
+
+<div class="kanban-board">
+    <div class="kanban-column col-todo">
+        <div class="column-header">
+            <span>ỨNG VIÊN / CẦN LÀM (TO DO)</span>
+            <span class="task-count" id="count-todo">0</span>
+        </div>
+        <div class="task-list" id="todo"></div>
+    </div>
+
+    <div class="kanban-column col-progress">
+        <div class="column-header">
+            <span>ĐANG TRIỂN KHAI (IN PROGRESS)</span>
+            <span class="task-count" id="count-progress">0</span>
+        </div>
+        <div class="task-list" id="progress"></div>
+    </div>
+
+    <div class="kanban-column col-done">
+        <div class="column-header">
+            <span>ĐÃ HOÀN THÀNH (DONE)</span>
+            <span class="task-count" id="count-done">0</span>
+        </div>
+        <div class="task-list" id="done"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

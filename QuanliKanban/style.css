@@ -1,0 +1,362 @@
+:root {
+    /* Hệ màu Dark Mode cao cấp, dịu mắt, độ tương phản cao */
+    --bg-color: #0d1117;          /* Màu nền xám đen sâu (chuẩn GitHub Dark) */
+    --column-bg: #161b22;         /* Màu nền các cột Kanban */
+    --column-hover-bg: #21262d;   /* Màu nền cột khi kéo lơ lửng trên */
+    --card-bg: #21262d;           /* Màu nền các thẻ Task Card */
+    --card-hover-bg: #30363d;     /* Màu thẻ khi di chuột qua */
+    --primary-color: #58a6ff;     /* Xanh dương neon sáng */
+    --text-color: #c9d1d9;        /* Màu chữ chính xám trắng */
+    --text-light: #f0f6fc;        /* Màu chữ tiêu đề trắng sáng */
+    --text-muted: #8b949e;        /* Màu chữ phụ mờ */
+    
+    /* Màu sắc mức độ ưu tiên tương thích trên nền tối */
+    --danger-color: #ff7b72;      /* Đỏ cam nhạt (Ưu tiên cao) */
+    --warning-color: #f0883e;     /* Vàng cam sáng (Ưu tiên vừa) */
+    --success-color: #56d364;     /* Xanh lá neon (Ưu tiên thấp / Hoàn thành) */
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 170px 20px 20px 20px; /* Thu hẹp lại khoảng trống vì thanh công cụ đã gọn hơn */
+}
+
+header {
+    text-align: center;
+    background: linear-gradient(135deg, #1f2937, #111827);
+    color: var(--text-light);
+    padding: 12px 20px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    border-bottom: 1px solid #30363d;
+}
+
+header h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; color: #58a6ff; }
+header p { margin: 4px 0 0 0; opacity: 0.7; font-size: 12px; }
+
+.controls-container {
+    position: fixed;
+    top: 68px; left: 0; right: 0;
+    background: #161b22;
+    padding: 14px 20px;
+    z-index: 999;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    border-bottom: 1px solid #30363d;
+}
+
+.top-control-row {
+    display: flex;
+    max-width: 1300px;
+    margin: 0 auto;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* YÊU CẦU 4: Đưa phần tìm kiếm sang trái gọn gàng */
+.filter-bar {
+    flex: 0 1 280px; /* Khóa độ rộng tối đa 280px cực kì nhỏ gọn */
+}
+
+#search-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    background-color: #0d1117;
+    color: var(--text-light);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#search-input:focus { border-color: var(--primary-color); }
+
+/* YÊU CẦU 3: Làm tổng số công việc và công việc hoàn thành TO ra */
+.dashboard-summary {
+    display: flex;
+    gap: 25px;
+    flex: 1;
+    justify-content: center; /* Đẩy ra giữa phân đoạn */
+}
+
+.stat-box {
+    background-color: #21262d;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 15px; /* Tăng kích thước chữ tiêu đề nhãn */
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #30363d;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.stat-box.total { color: var(--primary-color); border-left: 5px solid var(--primary-color); }
+.stat-box.completed { color: var(--success-color); border-left: 5px solid var(--success-color); }
+
+.stat-counter { 
+    font-size: 20px; /* Tăng đột biến cỡ chữ số đếm */
+    font-weight: 800; 
+    font-family: 'Courier New', Courier, monospace; /* Làm số trông giống đồng hồ hiển thị điện tử */
+}
+
+/* Giữ nguyên vị trí nút Add Task */
+#btn-trigger-modal {
+    background-color: #238636; /* Màu xanh lá chuẩn nút bấm tạo mới */
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+
+#btn-trigger-modal:hover { background-color: #2ea043; }
+
+/* YÊU CẦU 2: KHUNG POPUP Ở GIỮA MÀN HÌNH (MODAL OVERLAY) */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.75); /* Làm tối sầm nền phía sau */
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-box {
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 520px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(-20px);
+    transition: transform 0.25s ease;
+}
+
+.modal-overlay.active .modal-box {
+    transform: translateY(0);
+}
+
+.modal-header {
+    background-color: #21262d;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #30363d;
+}
+
+.modal-header h3 { margin: 0; color: var(--text-light); font-size: 16px; }
+
+#btn-close-modal {
+    background: none; border: none; color: var(--text-muted);
+    font-size: 24px; cursor: pointer; line-height: 1;
+}
+#btn-close-modal:hover { color: var(--danger-color); }
+
+.modal-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 13px; font-weight: 600; color: var(--text-light); }
+
+.form-grid { display: flex; gap: 15px; }
+.form-grid .form-group { flex: 1; }
+
+.form-group input[type="text"], .form-group select, .form-group input[type="date"] {
+    padding: 8px 12px;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    background-color: #0d1117;
+    color: var(--text-light);
+    font-size: 14px;
+    outline: none;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--primary-color); }
+
+/* Thiết kế màu sắc riêng biệt trực quan cho nút Radio ưu tiên */
+.priority-radio-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 2px;
+}
+
+.priority-label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    background-color: #0d1117;
+}
+
+.priority-label input { display: none; } /* Ẩn nút tròn chấm mặc định xấu xí */
+
+/* Đổ màu tương ứng hợp lý theo độ khẩn cấp */
+.label-low { color: var(--success-color); border-color: rgba(86, 211, 100, 0.2); }
+.label-medium { color: var(--warning-color); border-color: rgba(240, 136, 62, 0.2); }
+.label-high { color: var(--ff7b72); border-color: rgba(255, 123, 114, 0.2); }
+
+/* Hiệu ứng kích hoạt bừng sáng khi bấm chọn */
+.priority-label:has(input:checked).label-low { background-color: rgba(86, 211, 100, 0.15); border-color: var(--success-color); }
+.priority-label:has(input:checked).label-medium { background-color: rgba(240, 136, 62, 0.15); border-color: var(--warning-color); }
+.priority-label:has(input:checked).label-high { background-color: rgba(255, 123, 114, 0.15); border-color: var(--danger-color); }
+
+.modal-footer {
+    padding: 12px 20px;
+    background-color: #21262d;
+    border-top: 1px solid #30363d;
+    display: flex; justify-content: flex-end;
+}
+
+#btn-submit-task {
+    background-color: #238636; color: white; border: none;
+    padding: 8px 20px; border-radius: 6px; cursor: pointer;
+    font-weight: bold; font-size: 14px;
+}
+#btn-submit-task:hover { background-color: #2ea043; }
+
+/* KANBAN BOARD */
+.kanban-board {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.kanban-column {
+    flex: 1;
+    background-color: var(--column-bg);
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    min-height: 550px;
+    border: 1px solid #21262d;
+}
+
+.kanban-column.drag-over {
+    background-color: var(--column-hover-bg);
+    border-color: var(--primary-color);
+}
+
+.column-header {
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #30363d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.col-todo .column-header { color: #d4bbff; border-bottom-color: #bc8cff; }
+.col-progress .column-header { color: #ffdbb0; border-bottom-color: #f0883e; }
+.col-done .column-header { color: #aff5b4; border-bottom-color: #56d364; }
+
+.task-count {
+    background: #21262d;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    border: 1px solid #30363d;
+}
+
+.task-list {
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+}
+
+.task-list:empty::before {
+    content: "Thả công việc vào đây...";
+    position: absolute;
+    top: 30px; left: 0; right: 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-style: italic;
+}
+
+/* TASK CARD IN DARK MODE */
+.task-card {
+    background-color: var(--card-bg);
+    padding: 14px;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    cursor: grab;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.15s, background-color 0.15s;
+    border: 1px solid #30363d;
+    border-left: 4px solid #ccc;
+}
+
+.task-card.p-high { border-left-color: var(--danger-color); }
+.task-card.p-medium { border-left-color: var(--warning-color); }
+.task-card.p-low { border-left-color: var(--success-color); }
+
+.task-card:hover {
+    background-color: var(--card-hover-bg);
+    transform: translateY(-2px);
+}
+
+.task-card.dragging { opacity: 0.3; transform: scale(0.96); }
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 5px; }
+.task-content { font-size: 14px; font-weight: 500; word-break: break-word; color: var(--text-light); }
+
+.btn-delete { background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 0; }
+.btn-delete:hover { color: var(--danger-color); }
+
+.card-metadata { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; align-items: center; }
+
+.badge { padding: 3px 6px; border-radius: 4px; font-weight: 600; background-color: #161b22; border: 1px solid #30363d; }
+.badge-user { color: #58a6ff; }
+.badge-date { color: var(--text-muted); }
+.badge-deadline.overdue { background-color: rgba(248, 81, 73, 0.15); color: var(--danger-color); border-color: rgba(248, 81, 73, 0.3); }
+.badge-deadline.near-due { background-color: rgba(240, 136, 62, 0.15); color: var(--warning-color); border-color: rgba(240, 136, 62, 0.3); }
+
+@media (max-width: 900px) {
+    body { padding-top: 240px; }
+    .top-control-row { flex-direction: column; gap: 12px; }
+    .filter-bar { flex: 1; width: 100%; }
+    .kanban-board { flex-direction: column; }
+}
